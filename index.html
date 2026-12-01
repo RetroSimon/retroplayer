@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon-precomposed" href="icon-player.png">
+<title>RetroPlayer</title>
+<style>
+body{margin:0;background:#141619;color:#fff;font-family:Helvetica,Arial,sans-serif}
+.top{background:-webkit-gradient(linear,left top,left bottom,from(#323840),to(#181b20));padding:10px 14px;border-bottom:1px solid #000;overflow:hidden}
+.top b{float:left;font-size:18px;color:#1ed760;line-height:26px}
+.don{float:right;background:#f5b400;color:#221;font-weight:bold;font-size:12px;padding:5px 10px;border-radius:6px;text-decoration:none}
+.box{padding:16px;text-align:center;background:#1c2026;border-bottom:1px solid #2c323b}
+.disc{width:96px;height:96px;margin:0 auto 10px;border-radius:48px;background:#111;border:4px solid #1db954;line-height:96px;font-size:32px;color:#1ed760}
+.bar{width:100%;height:8px;background:#0a0c0e;border-radius:4px;margin:10px 0;overflow:hidden}
+.fill{width:0%;height:100%;background:#1ed760}
+.btn{background:#2d333b;border:1px solid #000;color:#fff;font-size:15px;font-weight:bold;padding:8px 15px;border-radius:8px;margin:0 4px}
+.play{background:#1ed760;color:#052410}
+ul{list-style:none;margin:0;padding:0}
+li{padding:12px 14px;border-bottom:1px solid #22262c;font-size:14px}
+li.act{background:#1e2a22;color:#1ed760;font-weight:bold}
+.add{padding:12px;background:#191c20}
+.add input{width:94%;padding:8px;margin-bottom:8px;background:#0f1114;border:1px solid #383f47;border-radius:6px;color:#fff}
+.add button{width:100%;padding:8px;background:#1e6fe0;border:none;border-radius:6px;color:#fff;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="top"><b>RetroPlayer</b><a href="#" class="don" onclick="alert('Спасибо за поддержку RetroPlayer!');return false">Donate</a></div>
+<div class="box">
+  <div class="disc">&#9835;</div>
+  <div id="tt" style="font-weight:bold;font-size:16px">Выбери трек</div>
+  <div id="ta" style="font-size:12px;color:#9aa;margin-top:3px">RetroPlayer iOS 6</div>
+  <div class="bar"><div class="fill" id="pb"></div></div>
+  <div>
+    <button class="btn" onclick="go(-1)">&#9664;&#9664;</button>
+    <button class="btn play" id="pbtn" onclick="tog()">Play</button>
+    <button class="btn" onclick="go(1)">&#9654;&#9654;</button>
+  </div>
+</div>
+<ul id="ul"></ul><div class="add">
+  <input id="nt" placeholder="Название трека">
+  <input id="nu" placeholder="Прямая ссылка .mp3 или поток">
+  <button onclick="addT()">+ Добавить трек</button>
+</div>
+<audio id="au"></audio>
+<script>
+var tr=[
+  {t:"Synthwave FM",a:"SomaFM Radio",u:"https://somafm.com"},
+  {t:"Groove Salad",a:"SomaFM Chill",u:"https://somafm.com"},
+  {t:"Space Station",a:"SomaFM Ambient",u:"https://somafm.com"}
+];
+try{var s=localStorage.getItem("rp_tr");if(s)tr=JSON.parse(s);}catch(e){}
+var idx=0,au=document.getElementById("au"),pb=document.getElementById("pbtn");
+function draw(){
+  var ul=document.getElementById("ul");ul.innerHTML="";
+  for(var i=0;i<tr.length;i++){
+    var li=document.createElement("li");
+    li.innerHTML=(i+1)+". "+tr[i].t+" — "+tr[i].a;
+    if(i===idx)li.className="act";
+    li.setAttribute("data-i",i);
+    li.onclick=function(){playI(parseInt(this.getAttribute("data-i"),10),1)};
+    ul.appendChild(li);
+  }
+}
+  function playI(i,p){
+  idx=i;document.getElementById("tt").innerHTML=tr[i].t;
+  document.getElementById("ta").innerHTML=tr[i].a;
+  au.src=tr[i].u;draw();if(p){au.play();pb.innerHTML="Pause";}
+}
+function tog(){
+  if(!au.src){playI(0,1);return;}
+  if(au.paused){au.play();pb.innerHTML="Pause";}else{au.pause();pb.innerHTML="Play";}
+}
+function go(d){playI((idx+d+tr.length)%tr.length,1);}
+function addT(){
+  var t=document.getElementById("nt").value||"Track "+(tr.length+1);
+  var u=document.getElementById("nu").value;if(!u)return;
+  tr.push({t:t,a:"Custom",u:u});
+  try{localStorage.setItem("rp_tr",JSON.stringify(tr));}catch(e){}
+  document.getElementById("nt").value="";document.getElementById("nu").value="";draw();
+}
+au.ontimeupdate=function(){if(au.duration&&!isNaN(au.duration))document.getElementById("pb").style.width=(au.currentTime/au.duration*100)+"%";};
+au.onended=function(){go(1);};
+draw();
+</script>
+</body>
+</html>
